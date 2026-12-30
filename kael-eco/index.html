@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Kael Eco • Os Ecos do Vazio</title>
+<link rel="stylesheet" href="../style.css"></head><body class="eco">
+<header><div class="brand"><button id="mask" aria-expanded="false"><svg viewBox="0 0 36 48" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M3 1 9 6V41L5 47V8ZM11 23 28 4 35 1 16 23 35 47 27 43ZM13 29 21 40 14 35Z"/></svg><span id="brand">Kael Thera</span></button></div>
+<div class="tools"><button id="map" aria-controls="archive" aria-expanded="false">Arquivo</button><button id="notes">Caderno</button></div></header>
+<nav id="archive" hidden aria-label="Áreas do códice"></nav><main></main>
+<footer><button id="folio" aria-label="Examinar a margem" aria-expanded="false"></button><span>Os Ecos do Vazio</span><button id="envelope" aria-label="Abrir carta sem selo">Carta sem selo</button></footer>
+<dialog><div class="row"><label for="memo">Caderno de viagem</label><button id="close">Fechar</button></div><textarea id="memo" placeholder="Registre os sinais que encontrar…" maxlength="12000"></textarea><div id="saved" class="mono"></div></dialog><dialog id="letter" aria-label="A carta sem selo"><div class="row"><small>Carta sem selo</small><button id="print" aria-pressed="false">Letra de forma</button><button id="dismiss">Fechar</button></div>
+<article>Mãe,<br><br><div><i>IV</i><span>Uma vela derreteu entre meus dedos.</span></div><div><i>II</i><span>Lembrei do cheiro do teu avental.</span></div><div><i>VII</i><span>Teus passos voltaram à escada.</span></div><div><i>I</i><span>Imaginei que estavas na sala.</span></div><div><i>VI</i><span>Mas a porta rangia por dentro.</span></div><div><i>III</i><span>Ainda há dois riscos no umbral.</span></div><div><i>V</i><span>Se voltares, deixa a janela aberta.</span></div></article>
+<button id="sign" aria-label="Examinar a assinatura">— Aelion</button>
+<p id="hint" aria-live="polite" hidden></p>
+<form id="answerLetter"><input id="letterKey" enterkeyhint="go" aria-describedby="feedback" spellcheck="false" placeholder="Chave da carta" aria-label="Palavra da carta" maxlength="35" required autocomplete="off"><button type="submit">Confirmar</button></form>
+<p id="feedback" role="status"></p><p id="reply" hidden></p></dialog>
+<script>
+const D={"stamps":[[1,4],[6,5],[8,3],[3,6],[4,1],[9,3],[11,8],[5,6],[2,1],[7,6],[10,4]],"audio":[["...-",".-.","..","."],["--","--.","-","."]],"plates":[[[2,28,22,25,17,13,17],[14,29,1,7,6,12,29]],[[23,1,5,23,9,27,2],[28,10,24,9,20,16,9]],[[19,30,23,26,27,4,29],[19,21,10,11,6,15,2]],[[21,18,21,18,8,28,24],[9,14,28,12,4,3,11]]],"rows":["2","1 1 1","3 2","6","1 1 1","1 4","2 1 1"],"cols":["2 3","2 1","2 1","2 1 2","1 3","3 1","3 1"],"ink":["FCJTOLS","VWGUMIU","GXVNJGF","EVVXYNU","MRIQCGR","JKPQCOA","DOLVKQX"],"bells":[[0,1,1,1,0],[0,1,1,0,1],[0,1,1,1,0],[0,1,1,1,0],[0,1,1,0,1],[0,0,1,1,0],[0,0,1,1,0],[1,1,0,1,1]],"board":["","","GVSLLVL","","","","","MUHMVID","","XRNAQCP","","QOKGBHD","","","MEVZTGQ","","","","EXRVFMQ","","","","RRBNVTA","",""],"start":14,"folds":["TULQHN○CAOMSDRDC","○WLPOBEDOTEZPCOR","EMGL○IOEEDQIRJYA","XDYKUXL○GCTXYPMV","P○IEIVMYUZVZRTEF","ZESIY○TKVIMTQTOY"],"wheels":["DCZFGYJOIVU","IZRQUAKYWMN","RFXJHATKLYE","TAPLINCHERW","RKGFZUNUXPV","RGDLWFJEARN","YCPRXEJFNAL"],"hashed":["411ce81100f8eb3ac6eac5bdc0f8e42c918051cdd01bacd0cd0122e359486c4c","24f6f0cdefa82df2030b14b792ea9475a0e411b79939e2cb240d18c11f7ea064","d59cfc925cb44c0c3c415b53dac07813868364fc51ac641d6846e0b7c5334ad4","61edeb0287214a35228903fcff8fc7c6b506b7e530c35dd64c9d61f99e077e90","54c8631ac778cd1f7253dae3fad1f383c0af5925853308922e3a4a6d92949d3f","d31be041e6cf333f75dd3ac4af1e9bb2b72b503e0ad9257df9751dba48a05633","8aa7c4369f677a151284b1d694eb9fe52ffc92b09b169ba23eaa76dd3c1baae8","29e88f79ce1edeb1708a57569da0bebf442475221fb52f48e87ed3e36b6ffda1","5ebdd956c99a358368b30c0302ce39954eda2a80064d5b271e6011dd078cca13","d3d0766d0ce2a7edcb61cfb2f6336bfdeba1c8bce32fd969476c2466b8f5da3f","c5de54e46932071fa2cd96ebf31879899f2d3e622328365e3c3a0ed2717b079a","5f319831a067167bbfdf81fe990647e3a49f4c23d3e1722f17bd45bc869ab1e8"]},mode='eco',key='kael.12.v1', $=s=>document.querySelector(s),rom='I II III IV V VI VII VIII IX X XI XII'.split(' '),num=i=>String(i).padStart(2,'0'),eco=i=>[3,7,10].includes(i)
+const marks=[...'☽✦♢☉♧△☿✶♤♜∞']
+const P=[
+['A costura','Encontrei dois fios no berço de Aelion. Um preso ao papel, outro à face de porcelana. A cada ponto, a agulha saía do papel e entrava na pele. Os dois fios nunca se encontram no centro da folha.','Fragmento de linho','· I　· A　· R　· Z','A agulha pousou na última palavra de cada verso. Só uma letra de cada vez.','II　·　IV　·　IV　·　IV'],
+['Duas frequências','Sob a ponte, ouvi dois sinos que nunca tocavam juntos. O mais grave falava primeiro. O agudo lembrava o futuro de trás para a frente.','Receptor de âmbar','O grave ocupou os lugares ímpares. O agudo começou no oitavo.','Cada toque longo dura três breves. O silêncio entre as letras também.','1 : 3'],
+['A vidraça','Dois vitrais sobreviveram à Ruptura. Entre eles, uma poça. O Escriba viu quatro letras na água, onde uma só das lâminas deixava passar luz.','Lâminas de fuligem','III　 I　 IV　 II','O vidro inferior tombou de cabeça para baixo. Os lados permaneceram os mesmos. A máscara numera os lugares de destino.','A ≠ B'],
+['Os exilados','Seis exilados atravessaram o portão em fila. Cada um teve seu nome encurtado até restar uma letra. A posição na fila decidiu qual delas.','Lista sem data','Eco antes de Óxido.<br>Desvio antes de Abismo.','Há exatamente duas pessoas entre os membros de cada par. O primeiro nome de cada par entrou antes do segundo.','Eco / Anil · Óxido / Desvio · Frio / Abismo'],
+['O norte partido','No Pico, encontrei uma bússola presa à pedra. Anotei o chão antes do primeiro passo e depois de cada um dos oito seguintes.','Carta do crepúsculo','↑ ↑　·　↑ →　·　← ↑　·　← ↑','A cada dois passos, a agulha gira um quarto de volta no sentido horário. O mapa fica imóvel. Para quem caminha, ↑ segue a agulha.','0°　90°　180°　270°'],
+['A mortalha','Sete faixas de tecido cobriram a terra. O luto deixou manchas contínuas. Entre duas manchas sempre restou ao menos um fio limpo.','Trama de sete fios','→　←　→　←　→　←　→','Os números medem blocos de tinta em cada linha e coluna, na ordem. De cima para baixo, guarde a primeira letra limpa encontrada em cada travessia.','Tinta · risco · vazio'],
+['A torre muda','Cinco sinos pendiam fora de ordem. O mais leve pesava uma unidade. Cada sino seguinte na escala de pesos valia o dobro do anterior.','Livro dos sineiros','B abriu a escala. C fechou.<br>D veio antes de E, que veio antes de A.','Some os pesos que tocaram em cada badalada. A primeira letra do alfabeto pesa um.','A–Z　 /　 1–26'],
+['A patrulha','Um cavaleiro partiu do selo claro. Nunca pisou em pedra vazia. Passou pelas sete inscrições uma vez cada, sem voltar sobre os próprios passos.','Tabuleiro da vigília','♞　O cavalo conserva o seu salto.','Da primeira inscrição, a primeira letra. Da segunda, a segunda. O último salto termina na sétima letra.','I → VII'],
+['O conselho','Seis testemunhas depuseram. Três mentiram. As outras disseram a verdade. Cada frase se refere à veracidade dos depoimentos nesta mesma folha.','Depoimentos','V　|　F<br>CE　 IP　 LN　 TZ　 BA　 SO','A dupla de cada testemunha guarda uma letra para a verdade e outra para a mentira. Leia na ordem dos depoimentos.','A → F'],
+['As dobras','Seis bilhetes quadrados, cada um com um furo. Dobrei a metade direita sobre a esquerda e a metade inferior sobre a superior. Em cada pilha, o furo atravessou quatro camadas.','Papel de raiz','A camada procurada cruzou os dois vincos em relação ao furo.','Em cada bilhete, encontre a letra que ficou sobre o furo depois das duas reflexões. A numeração segue a ordem de leitura.','↔　↕'],
+['O mecanismo','Sete rodas de onze dentes guardavam o fecho. O primeiro marcador parou no três. Os seguintes alternavam recuos e avanços cada vez maiores.','Oficina do Primeiro','3　−1　+2　−3　…<br>Todos os desvios partem do três.','Um toque avança a roda e a vizinha à direita. A última roda não arrasta ninguém. Abaixo de zero, conte de volta a partir de dez. Leia as janelas na ordem.','0 … 10'],
+['A última linha','Onze folhas, onze palavras. Os escribas guardaram uma letra de cada resposta. O Conselho chamou o menino de anomalia. O que ele deveria ter recebido?','Fecho de chumbo','O símbolo indica quando falar.<br>Os riscos indicam a letra.','Volte às margens das onze folhas. Os símbolos abaixo dão a ordem dos selos. Em cada resposta, conte os riscos a partir da esquerda.',marks.join(' ')]]
+
+let misses=0;let ac,timers=[],serial=0,solved=[],page=0
+function stop(){
+serial++;timers.forEach(clearTimeout);timers=[]
+if(ac){ac.close().catch(()=>{});ac=null}
+if($('#lamp'))$('#lamp').className=''
+if($('#playing'))$('#playing').textContent='Em silêncio'
+}
+function schedule(seq){
+let t=0,res=[]
+for(let word of seq){for(let c of word){let d=c==='.'?1:3;res.push([t,d]);t+=d+1}t+=2}
+return res
+}
+async function sound(j){
+stop()
+const run=serial,u=Number($('#speed').value)
+try{ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume()}catch{ac=null}
+if(run!==serial)return
+$('#playing').textContent=(j?'Agudo':'Grave')+(ac?' · transmitindo':' · pulso visual')
+let base=(ac?.currentTime||0)+.08,end
+for(let [start,len] of schedule(D.audio[j])){
+let a=base+start*u,b=a+len*u
+if(ac){let osc=ac.createOscillator(),gain=ac.createGain();osc.frequency.value=j?760:440
+gain.gain.setValueAtTime(0,a);gain.gain.linearRampToValueAtTime(.085,a+.009);gain.gain.setValueAtTime(.085,b-.009);gain.gain.linearRampToValueAtTime(0,b)
+osc.connect(gain).connect(ac.destination);osc.start(a);osc.stop(b+.01)}
+timers.push(setTimeout(()=>$('#lamp').className='lit',80+1000*u*start),setTimeout(()=>$('#lamp').className='',80+1000*u*(start+len)));end=1000*u*(start+len)
+}
+timers.push(setTimeout(stop,end+250))
+}
+const grid=(cells,n,size,cl='')=>'<div class="grid '+cl+'" style="grid-template-columns:repeat('+n+',minmax(0,'+size+'px))">'+cells.join('')+'</div>'
+const tags=s=>[...s].map(x=>'<span>'+x+'</span>')
+function puzzle(i){
+let box=$('#paper')
+box.onclick=null
+if(i===0)box.innerHTML='<blockquote>O vale devolveu um eco.<br>A testa guardou uma marca.<br>O sol cedeu à noite.<br>O menino perdeu o abrigo.</blockquote>'
+if(i===1){
+box.innerHTML='<div class="mono" id="playing">Em silêncio</div><div id="lamp"></div><div class="flex"><button id="low">▷ Grave</button><button id="high">▷ Agudo</button><button id="stop">■ Parar</button></div><div class="bar"></div><label>Ritmo <select id="speed"><option value=".14">Normal</option><option value=".25">Lento</option><option value=".36">Estudo</option></select></label><details><summary>Manual do telégrafo</summary><div>A .-    B -...  C -.-.  D -..\nE .     F ..-.  G --.   H ....\nI ..    J .---  K -.-   L .-..\nM --    N -.    O ---   P .--.\nQ --.-  R .-.   S ...   T -\nU ..-   V ...-  W .--   X -..-\nY -.--  Z --..</div></details>'
+$('#low').onclick=()=>sound(0);$('#high').onclick=()=>sound(1);$('#stop').onclick=stop;$('#speed').onchange=stop
+}
+if(i===2){
+let flip=false,over=false
+function glass(){
+let pixels=a=>'<div class="pixels">'+a.map(row=>[...row.toString(2).padStart(5,'0')].map(c=>'<i class="'+(c==='1'?'on':'')+'"></i>').join('')).join('')+'</div>'
+let panes=D.plates.map(([a,b])=>[a,flip?[...b].reverse():b])
+box.innerHTML='<div class="flex">'+panes.map(([a,b])=>pixels(over?a.map((v,j)=>v^b[j]):a)).join('')+'</div>'+(!over?'<div class="flex">'+panes.map(x=>pixels(x[1])).join('')+'</div>':'')+'<div class="flex"><button id="flip">'+(flip?'Desvirar':'Refletir')+'</button><button id="over">'+(over?'Separar':'Sobrepor')+'</button></div>'
+$('#flip').onclick=()=>{flip=!flip;glass()};$('#over').onclick=()=>{over=!over;glass()}
+}glass()
+}
+if(i===3){
+let names=['Anil','Desvio','Abismo','Frio','Eco','Óxido'],order=[]
+function queue(){
+box.innerHTML='<div class="flex">'+names.map((n,j)=>'<button data-j="'+j+'" '+(order.includes(j)?'disabled class="lit"':'')+'>'+n+'</button>').join('')+'</div><div class="bar"></div><div class="mono">'+(order.map(j=>names[j]).join(' · ')||'—　—　—　—　—　—')+'</div><br><button id="undo">Desfazer</button>'
+$('#undo').onclick=()=>{order.pop();queue()}
+}box.onclick=e=>{if(e.target.dataset.j!=null){order.push(+e.target.dataset.j);queue()}};queue()
+}
+if(i===4){
+let x=0,a=tags('QMBIHDCARIPSLUNNEFOTWXVZY');a[12]='<span class="origin">L</span>'
+box.innerHTML='<button id="north" aria-label="Girar agulha" class="glyph">↑</button>'+grid(a,5,43)
+$('#north').onclick=()=>$('#north').style.transform='rotate('+(++x*90)+'deg)'
+}
+if(i===5){
+let t=['<span></span>',...D.cols.map(c=>'<span>'+c.split(' ').join('\n')+'</span>')]
+D.ink.forEach((row,r)=>{t.push('<span>'+D.rows[r]+'</span>');[...row].forEach((v,j)=>t.push('<button title="'+(r+1)+' × '+(j+1)+'">'+v+'</button>'))})
+box.innerHTML=grid(t,8,40,'nono')+'<small>Toque para marcar</small>'
+box.onclick=e=>{let b=e.target;if(b.tagName==='BUTTON')b.className=b.className==='lit'?'cross':b.className?'':'lit'}
+}
+if(i===6)box.innerHTML=grid([...tags('ABCDE'),...D.bells.flat().map(v=>'<span style="color:'+(v?'var(--a)':'#746463')+'">'+(v?'●':'·')+'</span>')],5,46)
+if(i===7){
+let path=[D.start]
+function redraw(){
+box.innerHTML=grid(D.board.map((v,j)=>'<button data-j="'+j+'" '+(!v?'disabled':'')+' class="'+(path.includes(j)?'lit':'')+'">'+(v||'·')+'</button>'),5,78,'chess')+'<div class="mono">'+path.map(k=>D.board[k]).join(' → ')+'</div><br><button id="back">Desfazer salto</button>'
+$('#back').onclick=()=>{if(path.length>1)path.pop();redraw()}
+}
+box.onclick=e=>{let j=+e.target.dataset.j,a=path[path.length-1];if(!path.includes(j)&&D.board[j]&&Math.abs((a%5-j%5)*(Math.floor(a/5)-Math.floor(j/5)))===2){path.push(j);redraw()}}
+redraw()
+}
+if(i===8){
+box.innerHTML='<div class="verse">'+['Só um entre B e C diz a verdade.','D e E têm o mesmo veredito.','F mente.','A e C têm o mesmo veredito.','B mente.','Só um entre D e A diz a verdade.'].map((v,j)=>'<div><button aria-label="Marcar '+String.fromCharCode(j+65)+'">?</button>　<b>'+String.fromCharCode(j+65)+'</b>　'+v+'</div>').join('')+'</div>'
+box.onclick=e=>{let b=e.target;if(b.tagName==='BUTTON')b.textContent=b.textContent==='?'?'V':b.textContent==='V'?'F':'?'}
+}
+if(i===9){
+let k=0
+function fold(){box.innerHTML='<small>Bilhete '+rom[k]+'</small>'+grid(tags(D.folds[k]),4,44)+'<div class="flex"><button id="prev">←</button><button id="next">→</button></div>'
+$('#prev').onclick=()=>{k=(k+5)%6;fold()};$('#next').onclick=()=>{k=(k+1)%6;fold()}}
+fold()
+}
+if(i===10){
+let pos=Array(7).fill(0)
+function turn(){
+box.innerHTML='<div class="flex gears">'+pos.map((v,j)=>'<button data-j="'+j+'">'+v+'<br><span class="glyph">'+D.wheels[j][v]+'</span><br>↻</button>').join('')+'</div><br><button id="reset">Zerar</button>'
+$('#reset').onclick=()=>{pos.fill(0);turn()}
+}
+box.onclick=e=>{let j=Number(e.target.closest('button')?.dataset.j);if(Number.isInteger(j)){pos[j]=(pos[j]+1)%11;if(j<6)pos[j+1]=(pos[j+1]+1)%11;turn()}}
+turn()
+}
+if(i===11)box.innerHTML='<div class="verse">'+solved.slice(0,11).map((w,j)=>'<div><b>'+P[j][0]+'</b>　'+w+'</div>').join('')+'</div>'
+}
+function read(k){try{return localStorage.getItem(key+k)||''}catch{return ''}}
+function write(k,v){try{localStorage.setItem(key+k,v);return true}catch{return false}}
+async function valid(v,i){
+if(typeof v!=='string'||!/^[A-Z]{1,38}$/.test(v)||i>11)return false
+let buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('escriba/'+v))
+return Array.from(new Uint8Array(buf),n=>n.toString(16).padStart(2,'0')).join('')===D.hashed[i]
+}
+function destination(i){
+let project=eco(i)?'kael-eco':'kael-thera'
+let url=new URL('../'+project+'/index.html',location.href)
+url.hash=i+'-'+btoa(solved.join('.'))
+return url.href
+}
+function go(i){
+stop()
+if(mode!=='solo'&&eco(i)!==(mode==='eco')){location.replace(destination(i));return}
+render(i);scrollTo(0,0)
+}
+function render(i){
+page=i;misses=0;document.body.dataset.area=String(i)
+document.body.classList.toggle('eco',eco(i))
+$('#brand').textContent=eco(i)?'Kael Eco':'Kael Thera'
+$('#archive').hidden=true;$('#map').setAttribute('aria-expanded','false')
+document.body.classList.toggle('cover',i===0||i===12)
+$('nav').innerHTML=P.map(([t],n)=>'<button data-n="'+n+'" aria-current="'+(i===n)+'" '+(n>solved.length?'disabled':'')+'>'+(solved[n]?'Lido · ':'')+(n>solved.length?'···':t)+'</button>').join('')
+$('#mask').hidden=$('#folio').hidden=i===12
+if(i===12){
+$('main').innerHTML='<div><small>Epílogo</small><h1>A porta aberta</h1><p class="lead">Na última página, alguém desenhou uma mesa. Há um lugar vazio à espera de Aelion. Pela primeira vez, ninguém pergunta ao menino qual é o seu dom.</p><blockquote>“Puxe a cadeira, filho.<br>A sopa ainda está quente.”</blockquote><br><button id="restart" class="action">Recomeçar</button></div>'
+$('#restart').onclick=()=>{if(confirm('Recomeçar os doze enigmas? Seu caderno será mantido.')){solved=[];write('','');go(0)}}
+return}
+let [title,story,cap,face,note,index]=P[i],stamp=D.stamps[i]
+document.title=title+' • '+$('#brand').textContent
+$('#folio').textContent='à margem'
+$('main').innerHTML='<div><div id="intro"><small>O Códice de Aelion</small><h1>'+title.replace(/ ([^ ]+)$/,' <em>$1</em>')+'</h1><p class="lead">'+story+'</p><div id="secret" class="ghost" hidden><b>'+face+'</b></div><div id="margin" class="ghost" hidden>'+note+'<br><b>'+index+'</b>'+(stamp?'<br><small>Selo　'+marks[stamp[0]-1]+'　'+'╱'.repeat(stamp[1])+'</small>':'')+'</div></div><div id="entry">'+(solved[i]?'<small>Selo aberto · '+solved[i]+'</small><br><button id="continue" class="action">Continuar</button>':'<form id="unlock"><input id="keyInput" aria-label="Chave do enigma" aria-describedby="status" enterkeyhint="go" autocapitalize="none" placeholder="Digite a chave" autocomplete="off" spellcheck="false" maxlength="48" required><button type="submit">Confirmar</button></form><div role="status" id="status"></div>')+'</div></div><aside><small class="caption">'+cap+'</small><div id="paper"></div><small class="seal">'+(eco(i)?'Arquivo do Eco':'Arquivo de Thera')+'</small></aside>'
+puzzle(i)
+if(i===0){
+$('#intro').insertAdjacentHTML('beforeend','<div id="stitch"></div>')
+$('#stitch').append($('#paper'))
+$('aside').hidden=true
+}
+for(let [b,s] of [['#mask','#secret'],['#folio','#margin']]){
+$(b).setAttribute('aria-controls',s.slice(1));$(b).setAttribute('aria-expanded','false')
+$(b).onclick=()=>{let el=$(s);el.hidden=!el.hidden;$(b).setAttribute('aria-expanded',String(!el.hidden));if(!el.hidden)el.scrollIntoView({block:'nearest'})}}
+if(solved[i]){$('#continue').onclick=()=>go(solved.length);return}
+$('#unlock').onsubmit=async e=>{
+e.preventDefault()
+let input=$('#keyInput'),v=input.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[\s-]/g,'')
+let ok=await valid(v,i)
+if(page!==i||solved.length!==i)return
+if(!ok){input.setAttribute('aria-invalid','true');$('#status').textContent=++misses>=3?'Há um fio no nome que abre a folha. O outro ficou à margem.':'A chave não abriu o selo. Tente de novo.';input.focus();input.select();return}
+solved.push(v);write('',solved.join('.'));stop()
+go(i+1)
+}
+}
+$('#map').onclick=()=>{let a=$('#archive');a.hidden=!a.hidden;$('#map').setAttribute('aria-expanded',String(!a.hidden))}
+$('nav').onclick=e=>{let j=+e.target.dataset.n;if(j>=0&&j<=solved.length)go(j)}
+$('#notes').onclick=()=>{$('#memo').value=read('.memo')||$('#memo').value;$('dialog').showModal()}
+$('#close').onclick=()=>$('dialog').close()
+$('#memo').oninput=()=>$('#saved').textContent=write('.memo',$('#memo').value)?'Salvo neste navegador':'Apenas nesta página'
+window.addEventListener('pagehide',stop)
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+async function init(){
+let [area,token]=location.hash.slice(1).split('-'),transfer=''
+try{if(token)transfer=atob(token)}catch{}
+for(let str of [read(''),transfer]){
+let candidate=[]
+for(let w of str.split('.')){if(!await valid(w,candidate.length))break;candidate.push(w)}
+if(candidate.length>solved.length)solved=candidate
+}
+write('',solved.join('.'))
+if(token)try{history.replaceState(null,'',location.pathname)}catch{}
+let n=area!==''&&Number.isInteger(+area)&&+area>=0&&+area<=solved.length?+area:solved.length
+if(mode!=='solo'&&eco(n)!==(mode==='eco')){
+location.replace(destination(n))
+}else render(n)
+}
+
+document.addEventListener('input',e=>{
+ const field=e.target
+ if(field.id==='keyInput'||field.id==='letterKey'){
+ field.removeAttribute('aria-invalid')
+ $(field.id==='keyInput'?'#status':'#feedback').textContent=''
+ }
+})
+const letterBox=$('#letter')
+let step=0
+const clues=['Antes de contar as horas, lê como cada linha começa.','Guarda as palavras que a primeira leitura indicou. Agora ordena os algarismos.','Das palavras escolhidas, lê apenas as iniciais, de I a VII.']
+$('#sign').onclick=()=>{let h=$('#hint');h.hidden=step===3;h.textContent=clues[step]||'';step=(step+1)%4}
+$('#print').onclick=()=>{let on=letterBox.classList.toggle('print');$('#print').textContent=on?'Letra de mão':'Letra de forma';$('#print').setAttribute('aria-pressed',String(on))}
+$('#dismiss').onclick=()=>letterBox.close()
+$('#envelope').onclick=()=>letterBox.showModal()
+function completeLetter(){
+ $('#answerLetter').hidden=true;$('#feedback').textContent='';$('#reply').hidden=false
+ $('#reply').textContent='No verso, em outra letra — “Meu filho, o risco mais alto foi teu pai quem fez. Ele jurava que você ia crescer mais um palmo. A janela está aberta.”'
+ $('#envelope').classList.add('done')
+}
+if(read('.letter')==='1')completeLetter()
+$('#answerLetter').onsubmit=async e=>{
+ e.preventDefault()
+ let v=$('#letterKey').value.trim().toUpperCase()
+ let bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('carta/'+v))
+ if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')==='418d1825f0a73deadd52d50dad05328d0e230696f156a196fb9b69249aac1034'){
+ write('.letter','1');completeLetter()
+ }else{$('#feedback').textContent='O verso continua em branco.';$('#letterKey').setAttribute('aria-invalid','true');$('#letterKey').focus();$('#letterKey').select()}
+}
+init().catch(()=>{$('main').textContent='Abra o arquivo diretamente no Chrome ou acesse a versão HTTPS para iniciar.'})
+</script><!--
+
+Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+—————————————————————————————-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—————————————————————————————-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting — in part or in whole — any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+—————————————————————————————-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—————————————————————————————-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting — in part or in whole — any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+--></body></html>
