@@ -151,7 +151,7 @@ document.body.classList.toggle('cover',i===0||i===12)
 $('nav').innerHTML=P.map(([t],n)=>'<button data-n="'+n+'" aria-current="'+(i===n)+'" '+(n>solved.length?'disabled':'')+'>'+(solved[n]?'Lido · ':'')+(n>solved.length?'···':t)+'</button>').join('')
 $('#mask').hidden=$('#folio').hidden=i===12
 if(i===12){
-$('main').innerHTML='<div><small>Epílogo</small><h1>A porta aberta</h1><p class="lead">Na última página, alguém desenhou uma mesa. Há um lugar vazio à espera de Aelion. Pela primeira vez, ninguém pergunta ao menino qual é o seu dom.</p><blockquote>“Puxe a cadeira, filho.<br>A sopa ainda está quente.”</blockquote><p class="lead">A primeira pessoa a concluir os 12 enigmas ganha um desejo. Para reivindicar o prêmio, abra um ticket.</p><br><button id="restart" class="action">Recomeçar</button></div>'
+$('main').innerHTML='<div><small>Epílogo</small><h1>A porta aberta</h1><p class="lead">Na última página, alguém desenhou uma mesa. Há um lugar vazio à espera de Aelion. Pela primeira vez, ninguém pergunta ao menino qual é o seu dom.</p><blockquote>“Puxe a cadeira, filho.<br>A sopa ainda está quente.”</blockquote><p class="lead">Parabéns por concluir os 12 enigmas. Abra um ticket no servidor para registrar a conclusão.</p><br><button id="restart" class="action">Recomeçar</button></div>'
 $('#restart').onclick=()=>{if(confirm('Recomeçar os doze enigmas? Seu caderno será mantido.')){solved=[];write('','');go(0)}}
 return}
 let [title,story,cap,face,note,index]=P[i],stamp=D.stamps[i]
