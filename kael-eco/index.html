@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Kael Eco • Os Ecos do Vazio</title>
-<link rel="stylesheet" href="../style.css"></head><body class="eco">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23120b0f'/%3E%3Cpath transform='translate(14 8)' fill='%23b7474e' d='M3 1 9 6V41L5 47V8ZM11 23 28 4 35 1 16 23 35 47 27 43ZM13 29 21 40 14 35Z'/%3E%3C/svg%3E"><link rel="stylesheet" href="../style.css"></head><body class="eco">
 <header><div class="brand"><button id="mask" aria-expanded="false"><svg viewBox="0 0 36 48" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M3 1 9 6V41L5 47V8ZM11 23 28 4 35 1 16 23 35 47 27 43ZM13 29 21 40 14 35Z"/></svg><span id="brand">Kael Thera</span></button></div>
 <div class="tools"><button id="map" aria-controls="archive" aria-expanded="false">Arquivo</button><button id="notes">Caderno</button></div></header>
 <nav id="archive" hidden aria-label="Áreas do códice"></nav><main></main>
@@ -152,6 +152,7 @@ $('nav').innerHTML=P.map(([t],n)=>'<button data-n="'+n+'" aria-current="'+(i===n
 $('#mask').hidden=$('#folio').hidden=i===12
 if(i===12){
 $('main').innerHTML='<div><small>Epílogo</small><h1>A porta aberta</h1><p class="lead">Na última página, alguém desenhou uma mesa. Há um lugar vazio à espera de Aelion. Pela primeira vez, ninguém pergunta ao menino qual é o seu dom.</p><blockquote>“Puxe a cadeira, filho.<br>A sopa ainda está quente.”</blockquote><br><button id="restart" class="action">Recomeçar</button></div>'
+addRasura(i)
 $('#restart').onclick=()=>{if(confirm('Recomeçar os doze enigmas? Seu caderno será mantido.')){solved=[];write('','');go(0)}}
 return}
 let [title,story,cap,face,note,index]=P[i],stamp=D.stamps[i]
@@ -159,6 +160,7 @@ document.title=title+' • '+$('#brand').textContent
 $('#folio').textContent='à margem'
 $('main').innerHTML='<div><div id="intro"><small>O Códice de Aelion</small><h1>'+title.replace(/ ([^ ]+)$/,' <em>$1</em>')+'</h1><p class="lead">'+story+'</p><div id="secret" class="ghost" hidden><b>'+face+'</b></div><div id="margin" class="ghost" hidden>'+note+'<br><b>'+index+'</b>'+(stamp?'<br><small>Selo　'+marks[stamp[0]-1]+'　'+'╱'.repeat(stamp[1])+'</small>':'')+'</div></div><div id="entry">'+(solved[i]?'<small>Selo aberto · '+solved[i]+'</small><br><button id="continue" class="action">Continuar</button>':'<form id="unlock"><input id="keyInput" aria-label="Chave do enigma" aria-describedby="status" enterkeyhint="go" autocapitalize="none" placeholder="Digite a chave" autocomplete="off" spellcheck="false" maxlength="48" required><button type="submit">Confirmar</button></form><div role="status" id="status"></div>')+'</div></div><aside><small class="caption">'+cap+'</small><div id="paper"></div><small class="seal">'+(eco(i)?'Arquivo do Eco':'Arquivo de Thera')+'</small></aside>'
 puzzle(i)
+addRasura(i)
 if(i===0){
 $('#intro').insertAdjacentHTML('beforeend','<div id="stitch"></div>')
 $('#stitch').append($('#paper'))
@@ -229,6 +231,77 @@ $('#answerLetter').onsubmit=async e=>{
  write('.letter','1');completeLetter()
  }else{$('#feedback').textContent='O verso continua em branco.';$('#letterKey').setAttribute('aria-invalid','true');$('#letterKey').focus();$('#letterKey').select()}
 }
+
+/* Arquivo das rasuras — trilha paralela, independente das chaves principais. */
+const rasuras=[
+ {area:0,where:'#intro .lead',word:'berço',name:'Linho',cipher:'05 · 14',hint:'A = 01'},
+ {area:3,where:'aside .caption',word:'sem data',name:'Lista',cipher:'− / ·−·',hint:'O mesmo idioma dos sinos.'},
+ {area:6,where:'#intro .lead',word:'mais leve',name:'Sino',cipher:'LE',hint:'←'},
+ {area:10,where:'#intro .lead',word:'fecho',name:'Roda',cipher:'01001001 · 01001110',hint:'8 bits'},
+ {area:12,where:'main .lead',word:'lugar vazio',name:'Mesa',cipher:'KDV',hint:'− III'}
+];
+const rasuraStyle=document.createElement('style');
+rasuraStyle.textContent=[
+'.rasura-word{font:inherit!important;line-height:inherit!important;display:inline!important;color:inherit!important;letter-spacing:inherit!important;text-transform:inherit!important;padding:0!important;border:0!important;min-height:0!important;background:none!important;border-radius:0!important;box-shadow:none!important;text-decoration:underline dotted #97626765;text-underline-offset:4px;cursor:pointer}',
+'.rasura-word:hover,.rasura-word:focus-visible{color:#e7a1a0!important;text-decoration-color:#e7a1a0;outline-offset:4px}',
+'footer #rasura-door{display:inline-block;color:var(--mut);font:500 10px/1.4 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;border:0;background:none;padding:8px;min-height:36px}',
+'footer #rasura-door:hover,footer #rasura-door:focus-visible{color:var(--a2)}',
+'#rasura-archive .rasura-list{display:grid;gap:7px;margin:20px 0}',
+'#rasura-archive .rasura-piece{border-bottom:1px solid var(--edge);padding:9px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;align-items:baseline}',
+'#rasura-archive .rasura-piece small{color:var(--mut);font-size:11px}',
+'#rasura-archive .rasura-piece code{color:var(--a2);font:600 13px/1.5 monospace;overflow-wrap:anywhere}',
+'#rasura-archive .rasura-piece.missing{opacity:.58}',
+'#rasura-archive h2{font:500 38px/1.1 Codice,Georgia,serif;margin:18px 0 8px}',
+'#rasura-archive .rasura-note{font:22px/1.4 Manuscrito,cursive;color:var(--fg2)}',
+'#rasura-archive [hidden]{display:none!important}#rasura-archive form{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}',
+'#rasura-archive input{min-width:0;flex:1 1 160px;border:1px solid var(--edge);background:#130c10;color:var(--fg);border-radius:3px;padding:12px;font:16px system-ui,sans-serif}',
+'#rasura-archive #rasura-result{color:var(--a2);line-height:1.5}',
+'#rasura-archive #rasura-reply{border-left:2px solid var(--a);padding:12px 16px;margin:20px 0;font:25px/1.4 Manuscrito,cursive;color:#eec8ac}',
+'@media(max-width:540px){footer #rasura-door{font-size:9px;letter-spacing:.04em;padding:5px;max-width:100px}}'
+].join('\n');
+document.head.append(rasuraStyle);
+const rasuraDialog=document.createElement('dialog');
+rasuraDialog.id='rasura-archive';rasuraDialog.setAttribute('aria-label','Arquivo das rasuras');
+rasuraDialog.innerHTML='<div class="row"><small>Arquivo sem registro</small><button id="rasura-close">Fechar</button></div><h2>As rasuras</h2><p class="rasura-note">Do berço à mesa, cinco marcas sobreviveram. A ordem pertence ao caminho, não aos números. Uma palavra nasce onde duas linhas não se tocam.</p><div class="rasura-list" id="rasura-list"></div><p id="rasura-message" class="mono"></p><form id="rasura-form"><input id="rasura-key" aria-label="Chave do arquivo oculto" placeholder="Palavra esquecida" autocomplete="off" spellcheck="false" maxlength="32" required><button type="submit">Decifrar</button></form><p id="rasura-result" role="status"></p><div id="rasura-reply" hidden>Registro sem assinatura — O Escriba guardou um lugar para Aelion antes mesmo de saber seu nome. Entre as linhas dos registros rasurados, a criança existe sem título, sem dom, sem sentença. A porta nunca esteve trancada por dentro.</div>';
+document.body.append(rasuraDialog);
+const rasuraDoor=document.createElement('button');
+rasuraDoor.id='rasura-door';rasuraDoor.type='button';rasuraDoor.textContent='Os Ecos do Vazio';
+rasuraDoor.setAttribute('aria-label','Examinar inscrição do rodapé');
+$('footer > span').replaceWith(rasuraDoor);
+function rasuraFound(){return new Set(read('.rasuras').split(',').filter(Boolean).map(Number).filter(n=>rasuras.some(r=>r.area===n)))}
+function showRasuras(newArea){
+ const found=rasuraFound();
+ if(newArea!==undefined){found.add(newArea);write('.rasuras',[...found].join(','))}
+ $('#rasura-list').innerHTML=rasuras.map(r=>found.has(r.area)?'<div class="rasura-piece"><small>'+r.name+' · '+r.hint+'</small><code>'+r.cipher+'</code></div>':'<div class="rasura-piece missing"><small>'+r.name+'</small><code>· · ·</code></div>').join('');
+ $('#rasura-message').textContent=newArea===undefined?found.size+' de 5 marcas preservadas':'Marca preservada: '+rasuras.find(r=>r.area===newArea).name;
+ const unlocked=read('.rasura-open')==='1';
+ $('#rasura-form').hidden=unlocked;$('#rasura-reply').hidden=!unlocked;$('#rasura-result').textContent='';
+ if(!rasuraDialog.open)rasuraDialog.showModal();
+}
+rasuraDoor.onclick=()=>showRasuras();
+$('#rasura-close').onclick=()=>rasuraDialog.close();
+$('#rasura-form').onsubmit=async e=>{
+ e.preventDefault();
+ if(rasuraFound().size!==rasuras.length){$('#rasura-result').textContent='Ainda há marcas apagadas.';return}
+ let v=$('#rasura-key').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');
+ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rasura/'+v));
+ const h=Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,'0')).join('');
+ if(h==='ab5ad76386b48ffe6b77af7ee17700a6c060ee4cb4ebe80867a676414b401f35'){
+  write('.rasura-open','1');showRasuras();
+ }else{$('#rasura-result').textContent='A tinta permanece imóvel.';$('#rasura-key').select()}
+};
+function addRasura(i){
+ const r=rasuras.find(x=>x.area===i);if(!r)return;
+ const el=$(r.where);if(!el)return;
+ const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+ let n;while((n=walker.nextNode())){
+  const pos=n.data.indexOf(r.word);if(pos<0)continue;
+  const rest=n.splitText(pos);rest.splitText(r.word.length);
+  const b=document.createElement('button');b.type='button';b.className='rasura-word';b.textContent=r.word;b.setAttribute('aria-label','Examinar '+r.word);
+  b.onclick=()=>showRasuras(i);rest.replaceWith(b);break;
+ }
+}
+
 init().catch(()=>{$('main').textContent='Abra o arquivo diretamente no Chrome ou acesse a versão HTTPS para iniciar.'})
 </script><!--
 
